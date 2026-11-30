@@ -87,7 +87,7 @@ The **Automobile Sales Statistics Dashboard** provides two report modes through 
 - Advertising expenditure share by vehicle type (pie chart).
 - Average sales by unemployment rate and vehicle type (bar chart).
 
-![Recession Period Statistics](images/RecessionReportgraphs.png)
+![[Recession Period Statistics](images/RecessionReportgraphs.png)](https://github.com/RaziehSh1987/AI-Data-Analyst---Npower-Canada/blob/main/Data_Visualization/RecessionReportgraphs.png)
 
 ### Yearly Statistics
 
@@ -96,8 +96,8 @@ The **Automobile Sales Statistics Dashboard** provides two report modes through 
 - Average sales by vehicle type for the selected year (bar chart).
 - Total advertising expenditure by vehicle type for the selected year (pie chart).
 
-![Yearly Statistics](images/YearlyReportgraphs.png)
-
+![[Yearly Statistics](images/YearlyReportgraphs.png)
+](https://github.com/RaziehSh1987/AI-Data-Analyst---Npower-Canada/blob/main/Data_Visualization/YearlyReportgraphs.png)
 ### How the Dashboard Works
 
 | Dash component | Function |
