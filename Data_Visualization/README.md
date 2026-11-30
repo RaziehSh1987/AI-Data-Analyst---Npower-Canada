@@ -67,6 +67,72 @@ The analysis uses filtering, `groupby()`, `mean()`, `sum()`, `agg()` and `reset_
 | 1.8 | Pie chart | Examine advertising expenditure by vehicle type during recessions |
 | 1.9 | Line chart | Explore unemployment and sales by vehicle type during recessions |
 
+### 1.1 — Annual automobile sales
+
+Average sales by year, with recession annotations.
+
+![1.1 — Annual automobile sales](./images/01_yearly_sales.png)
+
+### 1.2 — Advertising and sales
+
+Average annual advertising expenditure and sales outside recessions. The trends sometimes align, but use different units.
+
+![1.2 — Advertising and sales](./images/02_advertising_sales.png)
+
+### 1.3 — Sales by economic period
+
+Average sales are lower during recessions.
+
+![1.3 — Sales by economic period](./images/03a_economic_period.png)
+
+### 1.3 — Sales by vehicle type
+
+Sales decline across all vehicle categories during recessions; SuperMiniCar has the highest recession average.
+
+![1.3 — Sales by vehicle type](./images/03b_vehicle_types.png)
+
+### 1.4 — GDP comparison
+
+Separate line charts show GDP fluctuations across economic conditions.
+
+![1.4 — GDP comparison](./images/04_gdp.png)
+
+### 1.5 — Seasonality
+
+Monthly sales outside recessions, with bubble size representing seasonality weight.
+
+![1.5 — Seasonality](./images/05_seasonality.png)
+
+### 1.6 — Consumer confidence
+
+Scatter plot exploring the relationship between confidence and sales during recessions.
+
+![1.6 — Consumer confidence](./images/06a_confidence.png)
+
+### 1.6 — Vehicle price
+
+Scatter plot exploring price and sales during recessions.
+
+![1.6 — Vehicle price](./images/06b_price.png)
+
+### 1.7 — Advertising by economic period
+
+Total advertising expenditure is higher outside recessions; totals do not adjust for different period lengths.
+
+![1.7 — Advertising by economic period](./images/07_advertising_period.png)
+
+### 1.8 — Advertising by vehicle type
+
+Share of total recession advertising expenditure by vehicle category.
+
+![1.8 — Advertising by vehicle type](./images/08_advertising_vehicle.png)
+
+### 1.9 — Unemployment and sales
+
+Sales vary by unemployment rate and vehicle type, with notable spikes rather than a uniformly decreasing trend.
+
+![1.9 — Unemployment and sales](./images/09_unemployment.png)
+
 ### Example: Comparing vehicle sales across economic conditions
 
 ```python
@@ -87,7 +153,7 @@ The **Automobile Sales Statistics Dashboard** provides two report modes through 
 - Advertising expenditure share by vehicle type (pie chart).
 - Average sales by unemployment rate and vehicle type (bar chart).
 
-![[Recession Period Statistics](images/RecessionReportgraphs.png)](https://github.com/RaziehSh1987/AI-Data-Analyst---Npower-Canada/blob/main/Data_Visualization/RecessionReportgraphs.png)
+![Recession Period Statistics](./RecessionReportgraphs.png)
 
 ### Yearly Statistics
 
@@ -96,8 +162,8 @@ The **Automobile Sales Statistics Dashboard** provides two report modes through 
 - Average sales by vehicle type for the selected year (bar chart).
 - Total advertising expenditure by vehicle type for the selected year (pie chart).
 
-![[Yearly Statistics](images/YearlyReportgraphs.png)
-](https://github.com/RaziehSh1987/AI-Data-Analyst---Npower-Canada/blob/main/Data_Visualization/YearlyReportgraphs.png)
+![Yearly Statistics](./YearlyReportgraphs.png)
+
 ### How the Dashboard Works
 
 | Dash component | Function |
@@ -134,33 +200,33 @@ def update_input_container(selected_statistics):
 
 The findings suggest that an automotive business could investigate smaller-vehicle demand during downturns, monitor economic indicators when planning inventory, and evaluate advertising effectiveness by vehicle category. These are hypotheses for further investigation, not validated recommendations based on real market data.
 
-## Suggested Repository Structure
+## Repository Structure
 
 ```text
-automobile-sales-recession-analysis/
+Data_Visualization/
 ├── README.md
-├── requirements.txt
-├── notebooks/
-│   └── Automobile_Sales_Analysis.ipynb
-├── dashboard/
-│   └── app.py
+├── DV0101EN_labs_v6_Final Project_DV0101EN-Final-Assign-Part1.ipynb
+├── DV0101EN-Final-Assign-Part-2-Questions.py
+├── RecessionReportgraphs.png
+├── YearlyReportgraphs.png
 └── images/
-    ├── RecessionReportgraphs.png
-    └── YearlyReportgraphs.png
+    └── 11 notebook chart images
 ```
+
+[View the analysis notebook](./DV0101EN_labs_v6_Final%20Project_DV0101EN-Final-Assign-Part1.ipynb) · [View the dashboard source](./DV0101EN-Final-Assign-Part-2-Questions.py)
 
 ## Installation and Usage
 
 Install the dependencies:
 
 ```bash
-pip install pandas matplotlib seaborn plotly dash more-itertools jupyter
+pip install pandas numpy matplotlib seaborn plotly dash more-itertools jupyter folium
 ```
 
-Run the dashboard from the repository root:
+Run the dashboard from the `Data_Visualization` folder:
 
 ```bash
-python dashboard/app.py
+python DV0101EN-Final-Assign-Part-2-Questions.py
 ```
 
 Open `http://127.0.0.1:8050` in a browser. Select a report type and, for yearly statistics, a year. Internet access is required by the supplied code to load the dataset.
