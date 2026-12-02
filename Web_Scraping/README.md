@@ -13,6 +13,8 @@ A Python web scraping project that extracts programming language names and repor
 5. Export the data to CSV without an additional index column.
 
 ## Results
+![Web Scraping Output](./output.png)
+
 The supplied sample contains 10 programming languages. Swift has the highest reported salary ($130,801) in this sample. These are historical educational sample values, not current market salary estimates. Salary values are retained as formatted strings.
 
 [View extracted CSV](popular-languages.csv) | [View notebook](Web-Scraping-Lab.ipynb)
