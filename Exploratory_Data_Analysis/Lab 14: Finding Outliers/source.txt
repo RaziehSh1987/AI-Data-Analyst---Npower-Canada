@@ -1,0 +1,286 @@
+Lab 14: Finding Outliers
+In this lab, you will work with a cleaned dataset to perform exploratory data analysis or EDA. You will explore the distribution of key variables and focus on identifying outliers in this lab.
+Objectives
+In this lab, you will perform the following:
+Analyze the distribution of key variables in the dataset.
+Identify and remove outliers using statistical methods.
+Perform relevant statistical and correlation analysis.
+
+
+Install and import the required libraries
+!pip install pandas
+!pip install matplotlib
+!pip install seaborn
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+Step 1: Load and Explore the Dataset
+Load the dataset into a DataFrame and examine the structure of the data.
+file_url = "https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/n01PQ9pSmiRX6520flujwQ/survey-data.csv"
+
+
+#Create the dataframe
+df = pd.read_csv(file_url)
+
+
+#Display the top 10 records
+df.head()
+
+
+
+Step 2: Plot the Distribution of Industry
+Explore how respondents are distributed across different industries.
+Plot a bar chart to visualize the distribution of respondents by industry.
+Highlight any notable trends.
+##Write your code here
+df.columns.tolist
+
+
+
+##Write your code here
+industry_count= df['Industry'].value_counts()
+plt.barh(industry_count.index,
+       industry_count.values)
+plt.title('Distribution of Respondents by Industry')
+plt.xlabel('Industry')
+plt.ylabel('Number of Respondents')
+plt.xticks(rotation=90)
+plt.gca().invert_yaxis()
+plt.tight_layout()
+plt.show()
+
+Step 3: Identify High Compensation Outliers
+Identify respondents with extremely high yearly compensation.
+Calculate basic statistics (mean, median, and standard deviation) for ConvertedCompYearly.
+Identify compensation values exceeding a defined threshold (e.g., 3 standard deviations above the mean).
+
+
+.
+Selection deleted
+##Write your code here
+df_comp=df[['ResponseId','ConvertedCompYearly']].dropna().reset_index(drop=True)
+
+
+mean=df_comp['ConvertedCompYearly'].mean()
+median=df_comp['ConvertedCompYearly'].median()
+std= df_comp['ConvertedCompYearly'].std()
+print('\n')
+
+
+print(f'Mean: {mean:,.2f}')
+print(f'Median: {median:,.2f}')
+print(f'Standard Deviation: {std:,.2f}')
+
+
+threshold=mean+3*std
+print(f'Threshold: {threshold:,.2f}')
+
+
+high_outliers=df_comp[df_comp['ConvertedCompYearly']>Threshold]
+high_outliers.sort_values(by= 'ConvertedCompYearly' , ascending=False)
+print(f'high_outliers: {high_outliers.head(5)}')
+
+
+
+
+plt.boxplot(df_comp['ConvertedCompYearly'].dropna(),
+           orientation='horizontal')
+plt.title('Distribution of Yearly Compensation')
+plt.xscale('symlog')
+plt.xlabel('Yearly Compensation (USD)')
+plt.axvline(
+   x=threshold,
+   color='red',
+   linestyle='--',
+   label='Mean + 3 SD')
+plt.legend()
+plt.show()
+
+
+چگونه Box Plot را خواناتر کنیم؟
+می‌توانی از Log Scale استفاده کنی تا فاصله بین درآمدهای معمولی و Extreme Outliers بهتر نمایش داده شود.
+از symlog استفاده کردم تا مقادیر صفر احتمالی نیز قابل نمایش باشند. 
+برای اینکه معیار تشخیص High Outliers مشخص باشد، این دستور را قبل از plt.show() اضافه کن:
+plt.axvline( x=threshold,color='red', linestyle='--',
+label='Mean + 3 SD')
+plt.legend()
+خط قرمز در مقدار $646,426.21 قرار می‌گیرد.
+Step 4: Detect Outliers in Compensation
+Identify outliers in the ConvertedCompYearly column using the IQR method.
+Calculate the Interquartile Range (IQR).
+Determine the upper and lower bounds for outliers.
+Count and visualize outliers using a box plot.
+
+
+
+ Calculate Lower and Upper Bounds
+
+
+Lower Bound=Q1-1.5IQR
+
+
+Upper Bound=Q3+1.5IQR
+
+
+##Write your code here
+
+
+Q1=df_comp['ConvertedCompYearly'].quantile(0.25)
+Q3=df_comp['ConvertedCompYearly'].quantile(0.75)
+
+
+IQR=Q3-Q1
+
+
+Lower_bound=Q1-1.5*IQR
+Upper_bound=Q3+1.5*IQR
+
+
+print(f'Q1: {Q1:,.2f}')
+print(f'Q3: {Q3:,.2f}')
+print(f'IQR: {IQR:,.2f}')
+
+
+outlier=df_comp[(df_comp['ConvertedCompYearly'] < Lower_bound) |
+   (df_comp['ConvertedCompYearly'] > Upper_bound)]
+print('Number of Outliers:', len(outlier))
+
+
+plt.boxplot(df_comp['ConvertedCompYearly'],
+           orientation='horizontal')
+
+
+plt.axvline(
+   x=Lower_bound,
+   color='red',
+   linestyle='--',
+   label='Lower Bound'
+)
+
+
+plt.axvline(
+   x=Upper_bound,
+   color='green',
+   linestyle='--',
+   label='Upper Bound'
+)
+plt.title('Distribution of Yearly Compensation')
+plt.xscale('symlog')
+plt.xlabel('Yearly Compensation (USD) - Symmetric Log Scale')
+plt.legend()
+plt.show()
+
+
+
+
+low_outliers = df_comp[
+   df_comp['ConvertedCompYearly'] < Lower_bound
+]
+
+
+high_outliers = df_comp[
+   df_comp['ConvertedCompYearly'] > Upper_bound
+]
+
+
+print('Low Outliers:', len(low_outliers))
+print('High Outliers:', len(high_outliers))
+Q1: 32,712.00
+Q3: 107,971.50
+IQR: 75,259.50
+Number of Outliers: 978
+
+
+
+Low Outliers: 0
+High Outliers: 978
+
+Step 5: Remove Outliers and Create a New DataFrame
+Remove outliers from the dataset.
+Create a new DataFrame excluding rows with outliers in ConvertedCompYearly.
+Validate the size of the new DataFrame.
+##Write your code here
+new_df=df_comp[(df_comp['ConvertedCompYearly']<Upper_bound) & (df_comp['ConvertedCompYearly']>Lower_bound) ].copy()
+# or
+# new_df = df_comp[df_comp['ConvertedCompYearly'].between(Lower_bound, Upper_bound)
+].copy()
+new_df.shape
+
+
+removed_outliers=len(df_comp)-len(new_df)
+removed_outliers
+978
+نکته مهم: چون df_comp فقط شامل دو ستون ResponseId و ConvertedCompYearly است، new_df نیز فقط دو ستون خواهد داشت.
+اگر می‌خواهی برای تحلیل‌های بعدی تمام ۱۱۴ ستون Dataset را حفظ کنی، بهتر است از df اصلی استفاده کنی:
+new_df = df[df['ConvertedCompYearly'].between(
+Lower_bound, Upper_bound)].copy()
+این روش علاوه بر Outlierها، ردیف‌های دارای Missing Compensation را نیز کنار می‌گذارد. Dataset اصلی همچنان بدون تغییر باقی می‌ماند.
+Step 6: Correlation Analysis
+Analyze the correlation between Age (transformed) and other numerical columns.
+Map the Age column to approximate numeric values.
+Compute correlations between Age and other numeric variables.
+Visualize the correlation matrix.
+
+.
+Selection deleted
+##Write your code here
+df['Age'].unique()
+df_age=df
+
+
+age_mapping = {
+   'Under 18 years old': 17,
+   '18-24 years old': 21,
+   '25-34 years old': 29.5,
+   '35-44 years old': 39.5,
+   '45-54 years old': 49.5,
+   '55-64 years old': 59.5,
+   '65 years or older': 70
+}
+
+
+df_age['Age_numeric']=df['Age'].map(age_mapping)
+
+
+num_df=df_age.select_dtypes(include='number')
+num_df = num_df.drop(columns=['ResponseId'])
+num_df
+
+
+corr_matrix=num_df.corr(method='pearson')
+
+
+age_corr=corr_matrix['Age_numeric'].sort_values(ascending=False)
+print(age_corr)
+
+
+plt.figure(figsize=(6, 12))
+sns.heatmap(
+   corr_matrix[['Age_numeric']].drop(index='Age_numeric'),
+   annot=True,
+   fmt='.2f',
+   cmap='coolwarm',
+   vmin=-1,
+   vmax=1,
+   center=0
+)
+
+
+plt.title('Correlation with Age')
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+
+Summary
+In this lab, you developed essential skills in Exploratory Data Analysis (EDA) with a focus on outlier detection and removal. Specifically, you:
+Loaded and explored the dataset to understand its structure.
+Analyzed the distribution of respondents across industries.
+Identified and removed high compensation outliers using statistical thresholds and the Interquartile Range (IQR) method.
+Performed correlation analysis, including transforming the Age column into numeric values for better analysis.
+Copyright © IBM Corporation. All rights reserved.
