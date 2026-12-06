@@ -1,11 +1,16 @@
-# Exploratory Data Analysis
+# Lab 12: Exploratory Data Analysis
 
-## [Lab 12: Exploratory Data Analysis](Lab_12_Exploratory_Data_Analysis.ipynb)
+[Lab 12 Notebook](Lab_12_Exploratory_Data_Analysis.ipynb)
 
-![Median job satisfaction by experience — chart recreated from submitted values](images/experience_satisfaction.png)
+## Experience and Job Satisfaction
+![Reported medians](images/step04_experience.png)
 
-### Original lab visualizations (before readability improvements)
+## Programming Language Trends by Region
+![Reported heatmap values](images/step07_languages.png)
 
-![Original language heatmap](images/original_language_heatmap.png)
+## Original Lab Visualizations
+![Original language bar plot](images/step07_original_bar.png)
+![Original language heatmap](images/step07_original_heatmap.png)
+![Original employment chart](images/step09_original_chart.png)
 
-![Original employment chart](images/original_employment_chart.png)
+Run the notebook to generate the remaining charts and CSV outputs. The two reconstructed charts use the submitted numerical outputs; the other three images are original screenshots.
