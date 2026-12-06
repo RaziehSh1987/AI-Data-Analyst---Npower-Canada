@@ -1,0 +1,297 @@
+Lab 13: Finding How The Data Is Distributed
+In this lab, you will work with a cleaned dataset to perform Exploratory Data Analysis (EDA). You will examine the structure of the data, visualize key variables, and analyze trends related to developer experience, tools, job satisfaction, and other important aspects.
+Objectives
+In this lab you will perform the following:
+Understand the structure of the dataset.
+Perform summary statistics and data visualization.
+Identify trends in developer experience, tools, job satisfaction, and other key variables.
+Install the required libraries
+
+
+!pip install pandas
+!pip install matplotlib
+!pip install seaborn
+
+
+Step 1: Import Libraries and Load Data
+Import the pandas, matplotlib.pyplot, and seaborn libraries.
+You will begin with loading the dataset. You can use the pyfetch method if working on JupyterLite. Otherwise, you can use pandas' read_csv() function directly on their local machines or cloud environments.
+# Import necessary libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+# Load the Stack Overflow survey dataset
+data_url = 'https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/n01PQ9pSmiRX6520flujwQ/survey-data.csv'
+df = pd.read_csv(data_url)
+
+
+# Display the first few rows of the dataset
+df.head()
+
+
+
+Step 2: Examine the Structure of the Data
+Display the column names, data types, and summary information to understand the data structure.
+Objective: Gain insights into the dataset's shape and available variables.
+## Write your code here
+print(df.columns)
+print('\n')
+print(df.dtypes)
+print('\n')
+print(df.info())
+print('\n')
+print(df.shape)
+print('\n')
+print(df.columns.to_list())
+
+
+
+
+چون Dataset دارای ۱۱۴ ستون است، Pandas بخشی از خروجی را مخفی کرده است. برای نمایش تمام Missing Values بنویس:
+print(df.isna().sum().to_string())
+
+Step 3: Handle Missing Data
+Identify missing values in the dataset.
+Impute or remove missing values as necessary to ensure data completeness.
+## Write your code here
+missing_df=pd.DataFrame(
+   {
+       'Missing Count':df.isna().sum(),
+       'Missing Percentage':df.isna().mean()*100
+   }
+)
+
+
+missing_df.sort_values('Missing Percentage',ascending=False)
+
+
+
+
+
+#imputing missing value
+df['RemoteWork'] = df['RemoteWork'].fillna(
+   df['RemoteWork'].mode()[0]
+)
+
+
+df_comp = df.dropna(subset=['ConvertedCompYearly']).copy()
+
+
+df_jobsat = df.dropna(subset=['JobSat']).copy()
+print(df['RemoteWork'].isna().sum())
+print(df_comp['ConvertedCompYearly'].isna().sum())
+print(df_jobsat['JobSat'].isna().sum())
+
+Step 4: Analyze Key Columns
+Examine key columns such as Employment, JobSat (Job Satisfaction), and YearsCodePro (Professional Coding Experience).
+Instruction: Calculate the value counts for each column to understand the distribution of responses.
+#Write your code here
+columns = ['Employment', 'JobSat', 'YearsCodePro']
+
+
+for col in columns:
+   print(f'\nDistribution of {col}:')
+   print(df[col].value_counts())
+
+
+
+
+Step 5: Visualize Job Satisfaction (Focus on JobSat)
+Create a pie chart or KDE plot to visualize the distribution of JobSat.
+Provide an interpretation of the plot, highlighting key trends in job satisfaction.
+Selection deleted
+## Write your code here
+jobsat_freq=df.value_counts('JobSat').sort_index()
+plt.figure(figsize=(10, 8))
+plt.pie(jobsat_freq.values,labels=jobsat_freq.index, autopct='%1.1f%%', startangle=90 )
+plt.title('Distribution of Job Satisfaction')
+plt.show()
+
+
+
+
+
+Or 
+#KDE plot
+plt.figure(figsize=(10, 6))
+
+sns.kdeplot(
+    data=df,
+    x='JobSat',
+    fill=True,
+    cut=0
+)
+
+plt.title('Job Satisfaction Distribution')
+plt.xlabel('Job Satisfaction Score')
+plt.ylabel('Density')
+plt.show()
+
+
+برای این تمرین، Pie Chart را پیشنهاد می‌کنم، چون JobSat دارای امتیازهای گسسته (Discrete Values) است و Pie Chart درصد دقیق هر امتیاز را نشان می‌دهد. 
+
+Interpretation (برای Notebook)
+The pie chart shows that most respondents report relatively high job satisfaction. The most common satisfaction score is 8 (25.8%), followed by 7 (21.9%). Approximately 67.8% of respondents with valid answers rated their job satisfaction between 7 and 10, while only 12.6% reported scores between 0 and 4. Overall, the distribution indicates a positive trend in job satisfaction.
+
+Step 6: Programming Languages Analysis
+Compare the frequency of programming languages in LanguageHaveWorkedWith and LanguageWantToWorkWith.
+Visualize the overlap or differences using a Venn diagram or a grouped bar chart.
+Selection deleted
+## Write your code here
+LanguageHaveWorkedWith= df['LanguageHaveWorkedWith'].str.split(';').explode().value_counts()
+
+
+LanguageWantToWorkWith= df['LanguageWantToWorkWith'].str.split(';').explode().value_counts()
+
+
+print(LanguageHaveWorkedWith)
+print('\n')
+print(LanguageWantToWorkWith)
+
+
+
+
+
+
+
+
+language_comparison = pd.DataFrame({
+   'Have Worked With': LanguageHaveWorkedWith,
+   'Want To Work With': LanguageWantToWorkWith
+}).fillna(0)
+language_comparison.head(5)
+
+
+language_comparison.head(10).plot(
+   kind='bar',
+   figsize=(12, 6)
+)
+plt.title('Current vs Desired Programming Languages')
+plt.xlabel('Programming Languages')
+plt.ylabel('Number of Respondents')
+plt.xticks(rotation=45)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
+
+Step 7: Analyze Remote Work Trends
+Visualize the distribution of RemoteWork by region using a grouped bar chart or heatmap.
+## Write your code here
+RemoteWork_analyst=df.groupby('Country')['RemoteWork'].value_counts().unstack(fill_value=0).head(10)
+print(RemoteWork_analyst)
+
+
+# ۱۰ کشور با بیشترین تعداد پاسخ باشد
+top_countries = RemoteWork_analyst.sum(axis=1).nlargest(10).index
+RemoteWork_analyst = RemoteWork_analyst.loc[top_countries]
+
+
+sns.heatmap(RemoteWork_analyst, annot=True, fmt='d',cmap='Blues')
+plt.title('Remote Work Distribution by Country')
+plt.show()
+
+
+
+
+
+
+Step 8: Correlation between Job Satisfaction and Experience
+Analyze the correlation between overall job satisfaction (JobSat) and YearsCodePro.
+Calculate the Pearson or Spearman correlation coefficient.
+
+.
+Selection deleted
+# %pip install scipy
+## Write your code here
+corr_JY=df[['YearsCodePro','JobSat']].dropna()
+corr_JY
+corr_JY=corr_JY.replace({'Less than 1 year':'0', 'More than 50 years': '51'}             )
+corr_JY
+corr_JY.dtypes #  YearsCodePro        str / JobSat          float64
+corr_JY['YearsCodePro']=pd.to_numeric(corr_JY['YearsCodePro'],errors='coerce')
+corr_JY.dtypes # YearsCodePro      int64 / JobSat          float64
+corr_JY = corr_JY.dropna()
+
+
+pearson_corr=corr_JY['YearsCodePro'].corr(corr_JY['JobSat'],
+                                         method='pearson')
+print(f'pearson_corr={pearson_corr}')
+
+
+spearman_corr = corr_JY['YearsCodePro'].corr(
+   corr_JY['JobSat'], method='spearman')
+print(f'spearman_corr={spearman_corr}')
+
+
+plt.figure(figsize=(12,6))
+# plt.scatter( x=corr_JY['YearsCodePro'],
+#             y=corr_JY['JobSat'],
+#             alpha=0.1,
+#             s=15)
+sns.regplot(
+   data=corr_JY,
+   x='YearsCodePro',
+   y='JobSat',
+   scatter_kws={'alpha': 0.1, 's': 15},
+   line_kws={'color': 'red'}
+)
+plt.title('Job Satisfaction vs Professional Coding Experience')
+plt.xlabel('Years of Professional Coding Experience')
+plt.ylabel('Job Satisfaction Score')
+plt.show()
+pearson_corr=0.10415320964659903
+spearman_corr=0.1192006740902708
+
+
+
+Step 9: Cross-tabulation Analysis (Employment vs. Education Level)
+Analyze the relationship between employment status (Employment) and education level (EdLevel).
+Instruction: Create a cross-tabulation using pd.crosstab() and visualize it with a stacked bar plot if possible.
+Cross-tabulation Analysis (Crosstab) یک روش آماری برای بررسی رابطه و توزیع مشترک بین دو یا چند Categorical Variable است. به زبان ساده، نشان می‌دهد هر ترکیب از Categoryهای دو متغیر چند بار اتفاق افتاده است.
+## Write your code here
+df['Employment']=df['Employment'].str.split(';').explode('Employment')
+crosstab=pd.crosstab(df['Employment'], df['EdLevel'])
+crosstab
+
+crosstab.plot(kind='barh',
+             stacked=True,
+             figsize=(14, 8) )
+plt.title('Employment Status by Education Level')
+plt.xlabel('Number of Respondents')
+plt.ylabel('Employment Status')
+plt.legend(
+   title='Education Level',
+   bbox_to_anchor=(1, 1)
+)
+
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+Step 10: Export Cleaned Data
+Save the cleaned dataset to a new CSV file for further use or sharing.
+## Write your code here
+df.to_csv('Cleaned_df.csv', index=False)
+
+Summary:
+In this lab, you practiced key skills in exploratory data analysis, including:
+Examining the structure and content of the Stack Overflow survey dataset to understand its variables and data types.
+Identifying and addressing missing data to ensure the dataset's quality and completeness.
+Summarizing and visualizing key variables such as job satisfaction, programming languages, and remote work trends.
+Analyzing relationships in the data using techniques like:
+Comparing programming languages respondents have worked with versus those they want to work with.
+Exploring remote work preferences by region.
+Investigating correlations between professional coding experience and job satisfaction.
+Performing cross-tabulations to analyze relationships between employment status and education levels.
+Authors:
+Ayushi Jain
+Other Contributors:
+Rav Ahuja Lakshmi Holla Malika
+Copyright © IBM Corporation. All rights reserved.
