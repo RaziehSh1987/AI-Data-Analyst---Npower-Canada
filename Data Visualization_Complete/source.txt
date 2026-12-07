@@ -1,0 +1,497 @@
+Data Visualization
+
+
+Assignment Overview
+0:29/0:30
+In this assignment, you will demonstrate your visualization skills using the Stack Overflow Developer Survey dataset. This dataset provides insights into developer experiences, preferences, and technology trends. You will:
+Create a histogram to show the distribution of relevant data.
+Create various plots such as scatter, bubble, and box plots to explore relationships between variables.
+Create pie charts, bar charts, and stacked charts to visualize distributions, medians, and counts.
+Lab 16: Data Visualization
+
+
+In this lab, you will focus on data visualization. The dataset will be provided through an RDBMS, and you will need to use SQL queries to extract the required data.
+Objectives
+After completing this lab, you will be able to:
+Visualize the distribution of data.
+Visualize the relationship between two features.
+Visualize composition and comparison of data.
+Demo: How to work with database
+Download the database file.
+!wget https://cf-courses-data.s3.us.cloud-object-storage.appdomain.cloud/n01PQ9pSmiRX6520flujwQ/survey-data.csv
+Install and Import Necessary Python Libraries
+Ensure that you have the required libraries installed to work with SQLite and Pandas:
+!pip install pandas
+!pip install matplotlib
+
+
+import pandas as pd
+import matplotlib.pyplot as plt
+Read the CSV File into a Pandas DataFrame
+Load the Stack Overflow survey data into a Pandas DataFrame:
+# Read the CSV file
+df = pd.read_csv('survey-data.csv')
+
+
+# Display the first few rows of the data
+df.head()
+
+Create a SQLite Database and Insert the Data
+Now, let's create a new SQLite database (survey-data.sqlite) and insert the data from the DataFrame into a table using the sqlite3 library:
+import sqlite3
+
+
+# Create a connection to the SQLite database
+conn = sqlite3.connect('survey-data.sqlite')
+
+
+# Write the dataframe to the SQLite database
+df.to_sql('main', conn, if_exists='replace', index=False)
+
+
+
+
+# Close the connection
+conn.close()
+
+
+Verify the Data in the SQLite Database Verify that the data has been correctly inserted into the SQLite database by running a simple query:
+:
+# Reconnect to the SQLite database
+conn = sqlite3.connect('survey-data.sqlite')
+
+
+# Run a simple query to check the data
+QUERY = "SELECT * FROM main LIMIT 5"
+df_check = pd.read_sql_query(QUERY, conn)
+
+
+# Display the results
+print(df_check)
+
+
+
+ 
+Demo: Running an SQL Query
+Count the number of rows in the table named 'main'
+QUERY = """
+SELECT COUNT(*)
+FROM main
+"""
+df = pd.read_sql_query(QUERY, conn)
+df.head()
+
+Demo: Listing All Tables
+To view the names of all tables in the database:
+QUERY = """
+SELECT name as Table_Name FROM sqlite_master
+WHERE type = 'table'
+"""
+pd.read_sql_query(QUERY, conn)
+
+Demo: Running a Group By Query
+For example, you can group data by a specific column, like Age, to get the count of respondents in each age group:
+QUERY = """
+SELECT Age, COUNT(*) as count
+FROM main
+GROUP BY Age
+ORDER BY Age
+"""
+pd.read_sql_query(QUERY, conn)
+
+Demo: Describing a table
+Use this query to get the schema of a specific table, main in this case:
+table_name = 'main'
+
+
+QUERY = """
+SELECT sql FROM sqlite_master
+WHERE name= '{}'
+""".format(table_name)
+
+
+df = pd.read_sql_query(QUERY, conn)
+print(df.iat[0,0])
+
+
+
+
+
+Hands-on Lab
+Visualizing the Distribution of Data
+Histograms
+Plot a histogram of CompTotal (Total Compensation).
+## Write your code here
+conn = sqlite3.connect('survey-data.sqlite')
+
+
+Query=""" select CompTotal
+       from main
+       where CompTotal is  not null
+       """
+df=pd.read_sql_query(Query,conn)
+
+
+Q1 = df['CompTotal'].quantile(0.25)
+Q3 = df['CompTotal'].quantile(0.75)
+
+
+IQR = Q3 - Q1
+
+
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+
+df_clean = df[
+   df['CompTotal'].between(lower_bound, upper_bound)
+].copy()
+
+
+plt.figure(figsize=(12,6))
+plt.hist(df_clean['CompTotal'], bins=50, edgecolor='black')
+plt.title('Distribution of Total Compensation')
+plt.xlabel('Total Compensation')
+plt.ylabel('Frequency')
+plt.show()
+
+Box Plots
+Plot a box plot of Age.
+%pip install seaborn
+Collecting seaborn
+## Write your code here
+import seaborn as sns
+Query=""" select Age
+       from main
+       where Age is  not null
+       """
+df=pd.read_sql_query(Query,conn)
+
+
+age_mapping = {
+   'Under 18 years old': 17,
+   '18-24 years old': 21,
+   '25-34 years old': 29.5,
+   '35-44 years old': 39.5,
+   '45-54 years old': 49.5,
+   '55-64 years old': 59.5,
+   '65 years or older': 70}
+df['Age_numeric'] = df['Age'].map(age_mapping)
+plt.figure(figsize=(12,6))
+sns.boxplot(data=df, x='Age_numeric')
+plt.title('Distribution of Total Compensation')
+plt.xlabel('Age')
+plt.ylabel('Frequency')
+plt.show()
+
+
+Visualizing Relationships in Data
+Scatter Plots
+Create a scatter plot of Age and WorkExp.
+## Write your code here
+QUERY = """
+SELECT Age, WorkExp
+FROM main
+WHERE Age IS NOT NULL
+AND WorkExp IS NOT NULL
+"""
+
+
+df = pd.read_sql_query(QUERY, conn)
+
+
+df['Age_numeric'] = df['Age'].map(age_mapping)
+
+
+plt.figure(figsize=(12, 6))
+
+
+plt.scatter(
+   x=df['Age_numeric'],
+   y=df['WorkExp'],
+   alpha=0.2,
+   s=15
+)
+
+
+plt.title('Age vs. Work Experience')
+plt.xlabel('Age (Years)')
+plt.ylabel('Work Experience (Years)')
+plt.show()
+
+
+
+Bubble Plots
+Create a bubble plot of TimeSearching and Frustration using the Age column as the bubble size. 
+.
+Selection deleted
+## Write your code here
+QUERY = """
+SELECT TimeSearching, Frustration, Age
+FROM main
+WHERE TimeSearching IS NOT NULL
+AND Frustration IS NOT NULL
+AND Age IS NOT NULL
+"""
+
+
+df_bubble = pd.read_sql_query(QUERY, conn)
+df_bubble['Frustration'] = (df_bubble['Frustration'].str.split(';'))
+df_bubble = df_bubble.explode('Frustration', ignore_index=True)
+
+
+
+
+df_bubble['Age_numeric'] = df_bubble['Age'].map(age_mapping)
+
+
+df_bubble = df_bubble.dropna(subset=['Age_numeric'])
+
+
+# bubble_data = df_bubble.groupby(['TimeSearching', 'Frustration'])['Age_numeric'].mean().reset_index()
+
+
+plt.figure(figsize=(14, 8))
+
+
+plt.scatter(
+   x=df_bubble['TimeSearching'],
+   y=df_bubble['Frustration'],
+   s=df_bubble['Age_numeric'] * 10,
+   alpha=0.6,
+   edgecolors='black'
+)
+
+
+
+
+
+
+plt.title('Time Searching vs. Frustration by Age')
+plt.xlabel('Time Searching')
+plt.ylabel('Frustration')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+Visualizing Composition of Data
+
+
+Pie Charts
+Create a pie chart of the top 5 databases(DatabaseWantToWorkWith) that respondents wish to learn next year.
+Selection deleted
+## Write your code here
+
+
+QUERY = """
+SELECT DatabaseWantToWorkWith
+FROM main
+WHERE DatabaseWantToWorkWith IS NOT NULL
+"""
+
+
+df_pie = pd.read_sql_query(QUERY, conn)
+
+
+df_pie['DatabaseWantToWorkWith'] = (df_pie['DatabaseWantToWorkWith'].str.split(';'))
+df_pie = df_pie.explode('DatabaseWantToWorkWith', ignore_index=True)
+
+
+db_count=df_pie['DatabaseWantToWorkWith'].value_counts().head(5)
+
+
+plt.figure(figsize=(12,6))
+plt.pie(db_count.values,
+       labels=db_count.index,
+       autopct='%1.1f%%',
+       startangle=90)
+plt.title('Top 5 Desired Databases')
+
+
+plt.show()
+
+
+
+
+
+Stacked Charts
+Create a stacked bar chart of median TimeSearching and TimeAnswering for the age group 30 to 35.
+Selection deleted
+## Write your code here
+QUERY = """
+SELECT TimeSearching,TimeAnswering, Age
+FROM main
+WHERE TimeSearching IS NOT NULL
+AND TimeAnswering IS NOT NULL
+AND Age IS NOT NULL
+"""
+
+
+df_stack = pd.read_sql_query(QUERY, conn)
+print(df_stack['TimeSearching'].unique())
+print(df_stack['TimeAnswering'].unique())
+
+
+age_mapping = {
+   'Under 18 years old': 17,
+   '18-24 years old': 21,
+   '25-34 years old': 29.5,
+   '35-44 years old': 39.5,
+   '45-54 years old': 49.5,
+   '55-64 years old': 59.5,
+   '65 years or older': 70
+}
+
+
+df_stack['Age_numeric'] = df_stack['Age'].map(age_mapping)
+
+
+time_mapping = {
+   'Less than 15 minutes a day': 7.5,
+   '15-30 minutes a day': 22.5,
+   '30-60 minutes a day': 45,
+   '60-120 minutes a day': 90,
+   'Over 120 minutes a day': 150
+}
+
+
+df_stack['TimeSearching'] = (
+   df_stack['TimeSearching'].map(time_mapping)
+)
+
+
+df_stack['TimeAnswering'] = (
+   df_stack['TimeAnswering'].map(time_mapping)
+)
+
+
+
+
+df_age = df_stack[
+   df_stack['Age'] == '25-34 years old'
+]
+
+
+df_median = df_age.groupby('Age')[
+   ['TimeSearching', 'TimeAnswering']
+].median()
+
+
+print(df_median)
+
+
+
+
+df_median.plot(kind='bar',
+              stacked=True,
+              figsize=(12, 6))
+plt.title('Median Searching and Answering Time by Age')
+plt.xlabel('Age Group')
+plt.ylabel('Median Time (Minutes per Day)')
+plt.xticks(rotation=0)
+plt.legend()
+plt.tight_layout()
+plt.show()
+                                     
+
+
+
+Visualizing Comparison of Data
+Line Chart
+Plot the median CompTotal for all ages from 45 to 60.
+## Write your code here
+QUERY = """
+SELECT Age, CompTotal
+FROM main
+WHERE Age IS NOT NULL
+AND CompTotal IS NOT NULL
+"""
+
+
+df_line = pd.read_sql_query(QUERY, conn)
+
+
+df_line['Age_numeric']=df_line['Age'].map(age_mapping)
+df_line=df_line[df_line['Age_numeric'].between(45, 60)].copy()
+
+
+median_comp = df_line.groupby('Age_numeric')['CompTotal'].median()
+print(median_comp)
+
+
+plt.figure(figsize=(12, 6))
+
+
+plt.plot(
+   median_comp.index,
+   median_comp.values,
+   marker='o'
+)
+
+
+plt.title('Median Total Compensation by Age')
+plt.xlabel('Age (Years)')
+plt.ylabel('Median Total Compensation')
+plt.grid(alpha=0.3)
+plt.xticks(median_comp.index)
+plt.tight_layout()
+plt.show()
+Age_numeric
+49.5    130000.0
+59.5    135000.0
+Name: CompTotal, dtype: float64
+
+
+
+Bar Chart
+Create a horizontal bar chart using the MainBranch column.
+## Write your code here
+QUERY = """
+SELECT MainBranch
+FROM main
+WHERE MainBranch IS NOT NULL
+"""
+
+
+df_bar = pd.read_sql_query(QUERY, conn)
+
+
+branch_count = df_bar['MainBranch'].value_counts()
+
+
+plt.figure(figsize=(12, 6))
+
+
+plt.barh(
+   branch_count.index,
+   branch_count.values
+)
+
+
+plt.title('Distribution of Respondents by Main Branch')
+plt.xlabel('Number of Respondents')
+plt.ylabel('Main Branch')
+
+
+plt.gca().invert_yaxis()
+plt.tight_layout()
+plt.show()
+
+Summary
+
+
+In this lab, you focused on extracting and visualizing data from an RDBMS using SQL queries and SQLite. You applied various visualization techniques, including:
+Histograms to display the distribution of CompTotal.
+Box plots to show the spread of ages.
+Scatter plots and bubble plots to explore relationships between variables like Age, WorkExp, TimeSearching and TimeAnswering.
+Pie charts and stacked charts to visualize the composition of data.
+Line charts and bar charts to compare data across categories.
+Close the Database Connection
+Once the lab is complete, ensure to close the database connection:
+Authors:
+Ayushi Jain
+Other Contributors:
+Rav Ahuja
+Lakshmi Holla
+Malika
+Copyright © IBM Corporation. All rights reserved.
